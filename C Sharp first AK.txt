@@ -1,0 +1,337 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class Cause
+{
+    public Guid CauseID { get; set; }
+    [Required, StringLength(100)] public string CauseName { get; set; } = string.Empty;
+    [StringLength(500)] public string? Description { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public ICollection<Donation> Donations { get; set; } = new List<Donation>();
+}
+
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class ContactMessage
+{
+    public Guid ContactMessageID { get; set; }
+    [Required, StringLength(100)] public string FullName { get; set; } = string.Empty;
+    [Required, StringLength(150), EmailAddress] public string Email { get; set; } = string.Empty;
+    [StringLength(200)] public string? Subject { get; set; }
+    [Required] public string Message { get; set; } = string.Empty;
+    public bool IsRead { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class ContentPage
+{
+    public Guid ContentPageID { get; set; }
+    [Required, StringLength(150)] public string PageTitle { get; set; } = string.Empty;
+    [Required, StringLength(150)] public string PageSlug { get; set; } = string.Empty;
+    public string? PageContent { get; set; }
+    public int? UpdatedBy { get; set; }
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
+    public bool IsPublished { get; set; } = true;
+
+    public User? Updater { get; set; }
+}
+
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace GiveAid.Web.Models;
+
+public class Donation
+{
+    public Guid DonationID { get; set; }
+    public int? UserID { get; set; }
+    public Guid CauseID { get; set; }
+    [StringLength(100)] public string? DonorName { get; set; }
+    [StringLength(150), EmailAddress] public string? DonorEmail { get; set; }
+    [Column(TypeName = "decimal(12,2)")] public decimal Amount { get; set; }
+    public DateTime DonationDate { get; set; } = DateTime.Now;
+    [Required, StringLength(20)] public string Status { get; set; } = "Pending";
+    [StringLength(500)] public string? Message { get; set; }
+
+    public User? User { get; set; }
+    public Cause Cause { get; set; } = null!;
+    public ICollection<PaymentTransaction> PaymentTransactions { get; set; } = new List<PaymentTransaction>();
+}
+
+namespace GiveAid.Web.Models;
+
+public class EmailInvitation
+{
+    // Primary key for the EmailInvitations table.
+    [Key]
+    public Guid InvitationID { get; set; }
+
+    // ID of the user who sends the invitation.
+    public int UserID { get; set; }
+
+    // Email address of the invited person.
+    [Required, StringLength(150), EmailAddress]
+    public string RecipientEmail { get; set; } = string.Empty;
+
+    // Optional invitation message.
+    [StringLength(500)]
+    public string? InvitationMessage { get; set; }
+
+    // Time the invitation was sent.
+    public DateTime? SentAt { get; set; }
+
+    // Current invitation status.
+    [Required, StringLength(20)]
+    public string Status { get; set; } = "Pending";
+
+    // Record creation time.
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    // Navigation property for the related user.
+    public User User { get; set; } = null!;
+}
+
+namespace GiveAid.Web.Models
+{
+    public class ErrorViewModel
+    {
+        public string? RequestId { get; set; }
+
+        public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+    }
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class Gallery
+{
+    public Guid GalleryID { get; set; }
+    public Guid? NGOID { get; set; }
+    public Guid? ProgrammeID { get; set; }
+    [Required, StringLength(500)] public string ImagePath { get; set; } = string.Empty;
+    [StringLength(150)] public string? ImageTitle { get; set; }
+    [StringLength(500)] public string? Description { get; set; }
+    public int? UploadedBy { get; set; }
+    public DateTime UploadedAt { get; set; } = DateTime.Now;
+
+    public NGO? NGO { get; set; }
+    public Programme? Programme { get; set; }
+    public User? Uploader { get; set; }
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class NGO
+{
+    public Guid NGOID { get; set; }
+    [Required, StringLength(150)] public string NGOName { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    [StringLength(150), EmailAddress] public string? Email { get; set; }
+    [StringLength(20)] public string? Phone { get; set; }
+    [StringLength(300)] public string? Address { get; set; }
+    [StringLength(300), Url] public string? WebsiteURL { get; set; }
+    [StringLength(500)] public string? LogoURL { get; set; }
+    public int? CreatedBy { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public User? Creator { get; set; }
+    public ICollection<Programme> Programmes { get; set; } = new List<Programme>();
+    public ICollection<Gallery> GalleryItems { get; set; } = new List<Gallery>();
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class Partner
+{
+    public Guid PartnerID { get; set; }
+    [Required, StringLength(150)] public string PartnerName { get; set; } = string.Empty;
+    [StringLength(500)] public string? Description { get; set; }
+    [StringLength(500)] public string? LogoURL { get; set; }
+    [StringLength(300), Url] public string? WebsiteURL { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+}
+
+public class PaymentTransaction
+{
+    // Primary key for the payment transaction.
+    [Key]
+    public Guid TransactionID { get; set; }
+
+    // Related donation ID.
+    public Guid DonationID { get; set; }
+
+    [Required]
+    [StringLength(100)]
+    public string TransactionReference { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(30)]
+    public string PaymentMethod { get; set; } = "Dummy";
+
+    [Column(TypeName = "decimal(12,2)")]
+    public decimal Amount { get; set; }
+
+    [Required]
+    [StringLength(20)]
+    public string PaymentStatus { get; set; } = "Pending";
+
+    public DateTime? PaymentDate { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    // Navigation property.
+    public Donation Donation { get; set; } = null!;
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class Programme
+{
+    public Guid ProgrammeID { get; set; }
+    public Guid? NGOID { get; set; }
+    [Required, StringLength(150)] public string ProgrammeName { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    [StringLength(100)] public string? Category { get; set; }
+    [StringLength(250)] public string? Location { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+    [Required, StringLength(20)] public string Status { get; set; } = "Upcoming";
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public NGO? NGO { get; set; }
+    public ICollection<ProgrammeRegistration> Registrations { get; set; } = new List<ProgrammeRegistration>();
+    public ICollection<Gallery> GalleryItems { get; set; } = new List<Gallery>();
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class ProgrammeRegistration
+{
+    // Primary key for each programme registration.
+    [Key]
+    public Guid RegistrationID { get; set; }
+
+    // User who registers for the programme.
+    public int UserID { get; set; }
+
+    // Programme selected by the user.
+    public Guid ProgrammeID { get; set; }
+
+    // Registration date.
+    public DateTime RegistrationDate { get; set; } = DateTime.Now;
+
+    // Registration status.
+    [Required, StringLength(20)]
+    public string Status { get; set; } = "Registered";
+
+    // Navigation property for User.
+    public User User { get; set; } = null!;
+
+    // Navigation property for Programme.
+    public Programme Programme { get; set; } = null!;
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class Query
+{
+    public Guid QueryID { get; set; }
+    public int? UserID { get; set; }
+    [Required, StringLength(200)] public string Subject { get; set; } = string.Empty;
+    [Required] public string QueryMessage { get; set; } = string.Empty;
+    public string? AdminReply { get; set; }
+    public int? RepliedBy { get; set; }
+    [Required, StringLength(20)] public string QueryStatus { get; set; } = "Open";
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime? RepliedAt { get; set; }
+
+    public User? User { get; set; }
+    public User? Replier { get; set; }
+}
+
+using System.ComponentModel.DataAnnotations;
+
+namespace GiveAid.Web.Models;
+
+public class SiteSetting
+{
+    // Primary key.
+    [Key]
+    public Guid SettingID { get; set; }
+
+    // Unique setting name.
+    [Required]
+    [StringLength(100)]
+    public string SettingKey { get; set; } = string.Empty;
+
+    // Value stored for this setting.
+    public string? SettingValue { get; set; }
+
+    // Admin who last updated the setting.
+    public int? UpdatedBy { get; set; }
+
+    // Last update date and time.
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+    // Navigation property.
+    public User? UpdatedByUser { get; set; }
+}
+
+
+
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
+
+namespace GiveAid.Web.Models;
+
+public class User : IdentityUser<int>
+{
+    [Required, StringLength(100)]
+    public string FullName { get; set; } = string.Empty;
+
+    // Keep this legacy property temporarily for the existing database.
+    // Actual authorization roles will be managed through ASP.NET Core Identity.
+    [Required, StringLength(20)]
+    public string Role { get; set; } = "User";
+
+    [StringLength(20)]
+    public string? Phone { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    public ICollection<NGO> NGOsCreated { get; set; } = new List<NGO>();
+    public ICollection<Donation> Donations { get; set; } = new List<Donation>();
+    public ICollection<ProgrammeRegistration> ProgrammeRegistrations { get; set; } = new List<ProgrammeRegistration>();
+    public ICollection<ContentPage> ContentPagesUpdated { get; set; } = new List<ContentPage>();
+    public ICollection<Query> Queries { get; set; } = new List<Query>();
+    public ICollection<Query> QueriesReplied { get; set; } = new List<Query>();
+    public ICollection<Gallery> GalleryUploads { get; set; } = new List<Gallery>();
+    public ICollection<EmailInvitation> EmailInvitations { get; set; } = new List<EmailInvitation>();
+    public ICollection<SiteSetting> SiteSettingsUpdated { get; set; } = new List<SiteSetting>();
+}
